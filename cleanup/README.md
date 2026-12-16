@@ -26,6 +26,7 @@ steps:
 | --- | --- |
 | `apt-get install incus` | `apt-get purge incus` + `autoremove` (also removes `/var/lib/incus` and the setup-edited systemd unit files) |
 | Wrote the Zabbly apt repo + keyring | removes `/etc/apt/sources.list.d/zabbly-incus.sources` and `/etc/apt/keyrings/zabbly.asc` |
+| Diverted `/opt/incus/bin/virtiofsd` behind a wrapper | removes the wrapper and the `dpkg-divert` |
 | Appended `root:<runner uid/gid>:1` to `/etc/subuid`/`/etc/subgid` | deletes exactly those lines |
 
 Not reversed: the `DOCKER-USER` firewall ACCEPT rules `setup` inserts reference the incus bridge by name, so they become inert once incus (and its bridge) are removed.

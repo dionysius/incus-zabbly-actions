@@ -63,6 +63,17 @@ runs:
         sudo apt-get install -y -qq incus
         echo "version=$(incus --version)" >>"$GITHUB_OUTPUT"
 
+    # Incus passes an empty forbid-guest range whenever raw.idmap maps guest id 0, which virtiofsd >= 1.15
+    # rejects, so a VM with shared dirs never starts. Divert virtiofsd behind a wrapper that drops those.
+    - name: Work around virtiofsd rejecting empty id ranges
+      shell: bash
+      run: |
+        set -euo pipefail
+        bin=/opt/incus/bin/virtiofsd
+        [ -e "$bin" ] || exit 0
+        sudo dpkg-divert --quiet --local --rename --divert "$bin.real" --add "$bin"
+        sudo install -m0755 "$GITHUB_ACTION_PATH/virtiofsd-wrapper.sh" "$bin"
+
     # Docker's DOCKER-USER chain drops incusbr0 traffic. Insert ACCEPT for the bridge (keeps Docker
     # working); `flush` is the blunt fallback for jobs that don't need Docker.
     - name: Make incus bridge coexist with Docker
@@ -114,4 +125,4 @@ runs:
         else
           incus admin init --preseed <<<"$INCUS_INPUT_PRESEED"
         fi
-        incus config set images.compression_algorithm none || true
+        incus config set images.compression_algorithm=none || true

@@ -31,6 +31,13 @@ runs:
           incus list --format csv --columns n 2>/dev/null | xargs -r incus delete --force
         fi
 
+        # Restore the virtiofsd that setup diverted, before the purge so the package removes its own file.
+        bin=/opt/incus/bin/virtiofsd
+        if [ -n "$(dpkg-divert --list "$bin")" ]; then
+          sudo rm -f "$bin"
+          sudo dpkg-divert --quiet --local --rename --remove "$bin"
+        fi
+
         # Remove the incus package; purge also drops its config + /var/lib/incus and the (setup-edited)
         # systemd unit files, and autoremove clears the dependencies it pulled in.
         if [ "$INCUS_INPUT_PURGE" = true ]; then
