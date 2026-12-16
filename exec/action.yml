@@ -48,7 +48,7 @@ runs:
         # Share the runner's temp dir into the instance once (idempotent) at the same path. $GITHUB_ENV,
         # $GITHUB_STEP_SUMMARY and our result file all live under it, so the body writes the runner's
         # real files directly — no copy back, and it survives a failing body.
-        if [ -n "${RUNNER_TEMP:-}" ] && ! incus config device list "$INCUS_INPUT_INSTANCE" | grep -qx github-temp; then
+        if [ -n "${RUNNER_TEMP:-}" ] && ! incus config device get "$INCUS_INPUT_INSTANCE" github-temp source >/dev/null 2>&1; then
           incus config device add "$INCUS_INPUT_INSTANCE" github-temp disk source="$RUNNER_TEMP" path="$RUNNER_TEMP" >/dev/null
         fi
         # Forward the runner's env, minus shell-critical vars, our own inputs, and file-command vars the
